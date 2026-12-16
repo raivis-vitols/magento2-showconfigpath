@@ -9,18 +9,21 @@ use Magento\Config\Block\System\Config\Form\Field as Subject;
 
 class ConfigFormField
 {
-    public function beforeRender(Subject $subject, AbstractElement $element): array
+    public function aroundRender(Subject $subject, callable $proceed, AbstractElement $element): string
     {
         $fieldConfig = $element->getData('field_config');
 
         if ($fieldConfig === null) {
-            return [$element];
+            return $proceed($element);
         }
 
         $configPath = $fieldConfig['config_path'] ?? "{$fieldConfig['path']}/{$fieldConfig['id']}";
-        $html = "<span class='aa-scp-path-comment'>$configPath</span>";
-        $element->setData('comment', $html . $element->getData('comment'));
+        $configPathHtml = "<span class='aa-scp-path-comment'>$configPath</span>";
 
-        return [$element];
+        $element->setData('comment', $configPathHtml . $element->getData('comment'));
+        $html = $proceed($element);
+        $hasInput = str_contains(html_entity_decode($html), "name=\"{$element->getName()}");
+
+        return $hasInput ? $html : str_replace($configPathHtml, '', $html);
     }
 }

@@ -12,6 +12,11 @@ class ConfigFormField
     public function beforeRender(Subject $subject, AbstractElement $element): array
     {
         $fieldConfig = $element->getData('field_config');
+
+        if ($fieldConfig === null) {
+            return [$element];
+        }
+
         $configPath = $fieldConfig['config_path'] ?? "{$fieldConfig['path']}/{$fieldConfig['id']}";
         $html = "<span class='aa-scp-path-comment'>$configPath</span>";
         $element->setData('comment', $html . $element->getData('comment'));
